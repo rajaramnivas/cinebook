@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking History - CineBook</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .history-container {
+      padding: 1.35rem;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .history-title {
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .history-title h2 {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+    }
+
+    .history-controls {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    .history-controls .search-input {
+      min-width: 260px;
+      flex: 1;
+    }
+
+    .clear-history-btn {
+      background: linear-gradient(135deg, var(--danger), #b42318);
+      color: #fff;
+    }
+
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+
+    .booking-list {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .booking-card {
+      display: grid;
+      grid-template-columns: 0.22fr 1fr;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    .booking-card:hover {
+      border-color: rgba(255, 138, 61, 0.45);
+    }
+
+    .booking-art {
+      border-radius: 20px;
+      overflow: hidden;
+      min-height: 240px;
+      border: 1px solid var(--border);
+    }
+
+    .booking-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .booking-content {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: start;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .booking-id-badge {
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      background: rgba(255, 138, 61, 0.16);
+      color: var(--accent);
+      font-family: monospace;
+    }
+
+    .booking-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .info-row {
+      padding: 0.85rem;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .ticket-summary {
+      display: grid;
+      gap: 0.75rem;
+      padding: 0.9rem;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--muted);
+    }
+
+    .ticket-row strong {
+      color: var(--text);
+      text-align: right;
+    }
+
+    .seats-list,
+    .combo-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+    }
+
+    .seat-badge,
+    .combo-badge {
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: rgba(37, 209, 138, 0.16);
+      color: var(--success);
+    }
+
+    .combo-badge {
+      background: rgba(96, 230, 195, 0.16);
+      color: var(--accent-2);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .card-actions button,
+    .card-actions a {
+      min-width: 160px;
+      text-align: center;
+    }
+
+    .cancel-booking-btn {
+      background: linear-gradient(135deg, var(--danger), #b42318);
+      color: #fff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .empty-text {
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .book-now-btn {
+      background: linear-gradient(135deg, var(--accent), #ff5f6d);
+      color: #fff;
+      text-decoration: none;
+    }
+
+    @media (max-width: 900px) {
+      .booking-card {
+        grid-template-columns: 1fr;
+      }
+
+      .booking-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="theme-dark">
+
+<nav class="navbar">
+  <h1 class="logo">🎬 CineBook</h1>
+  <a href="../index.html" class="history-btn">🏠 Home</a>
+</nav>
+
+<div class="history-container">
+  <a href="../index.html" class="back-btn">← Back to Booking</a>
+
+  <div class="history-header">
+    <div class="history-title">
+      <span class="section-label">Booking History</span>
+      <h2>View, search, and reprint previous tickets</h2>
+    </div>
+    <button class="clear-history-btn secondary-btn" onclick="clearHistory()">Clear History</button>
+  </div>
+
+  <div class="history-controls">
+    <input id="historySearch" type="search" class="search-input" placeholder="Search by movie, booking ID, or showtime">
+  </div>
+
+  <div id="bookingList" class="booking-list"></div>
+</div>
+
+<script>
+  function getBookings() {
+    return JSON.parse(localStorage.getItem("bookings")) || [];
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function loadBookingHistory() {
+    const bookings = getBookings();
+    const query = document.getElementById("historySearch").value.trim().toLowerCase();
+    const bookingList = document.getElementById("bookingList");
+    const filtered = bookings.filter((booking) => {
+      if (!query) {
+        return true;
+      }
+      const searchable = [
+        booking.bookingId,
+        booking.movie,
+        booking.showtime,
+        booking.date,
+        ...(booking.seats || []).map((seat) => seat.seatId || seat),
+        ...(booking.combos || []).map((combo) => combo.name || combo)
+      ].join(" ").toLowerCase();
+      return searchable.includes(query);
+    });
+
+    if (bookings.length === 0) {
+      bookingList.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🎫</div>
+          <p class="empty-text">No bookings yet. Start booking your tickets!</p>
+          <a href="../index.html" class="book-now-btn">Book Now</a>
+        </div>
+      `;
+      return;
+    }
+
+    if (filtered.length === 0) {
+      bookingList.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🔎</div>
+          <p class="empty-text">No bookings match your search.</p>
+        </div>
+      `;
+      return;
+    }
+
+    bookingList.innerHTML = filtered
+      .reverse()
+      .map(
+        (booking) => `
+      <div class="booking-card">
+        <div class="booking-art">
+          <img src="${escapeHtml(booking.poster || "")}" alt="${escapeHtml(booking.movie)} poster">
+        </div>
+        <div class="booking-content">
+          <div class="card-header">
+            <div>
+              <div class="card-title">${escapeHtml(booking.movie)}</div>
+              <div class="info-value">${escapeHtml(booking.showtime || "Showtime not saved")}</div>
+            </div>
+            <div class="booking-id-badge">${escapeHtml(booking.bookingId)}</div>
+          </div>
+
+          <div class="booking-meta">
+            <div class="info-row">
+              <span class="info-label">Date & Time</span>
+              <span class="info-value">${escapeHtml(booking.date)}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Seat Total</span>
+              <span class="info-value">₹${booking.seatTotal || booking.totalPrice}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Food Total</span>
+              <span class="info-value">₹${booking.foodTotal || 0}</span>
+            </div>
+          </div>
+
+          <div class="ticket-summary">
+            <div class="ticket-row">
+              <span>Seats</span>
+              <strong>${escapeHtml((booking.seats || []).map((seat) => seat.seatId || seat).join(", "))}</strong>
+            </div>
+            <div class="ticket-row">
+              <span>Combos</span>
+              <strong>${escapeHtml((booking.combos && booking.combos.length ? booking.combos.map((combo) => combo.name).join(", ") : "No combos"))}</strong>
+            </div>
+            <div class="ticket-row">
+              <span>Total</span>
+              <strong>₹${booking.totalPrice}</strong>
+            </div>
+          </div>
+
+          <div class="seats-display">
+            <label>Seats Booked:</label>
+            <div class="seats-list">
+              ${(booking.seats || []).map((seat) => `<span class="seat-badge">${escapeHtml(seat.seatId || seat)} · ${escapeHtml(seat.category || "Seat")}</span>`).join("")}
+            </div>
+          </div>
+
+          <div class="combo-list">
+            ${(booking.combos || []).map((combo) => `<span class="combo-badge">${escapeHtml(combo.name || combo)}</span>`).join("")}
+          </div>
+
+          <div class="card-actions">
+            <button class="history-btn" onclick='openTicket(${JSON.stringify(booking).replaceAll("'", "&#39;")})'>Reopen Ticket</button>
+            <button class="cancel-booking-btn secondary-btn" onclick='cancelBooking("${escapeHtml(booking.bookingId)}")'>Cancel Booking</button>
+          </div>
+        </div>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  const savedTheme = localStorage.getItem("cinebook_theme") || "dark";
+  document.body.classList.toggle("theme-light", savedTheme === "light");
+  document.body.classList.toggle("theme-dark", savedTheme !== "light");
+
+  function clearHistory() {
+    if (confirm("Are you sure you want to clear all booking history? This cannot be undone!")) {
+      localStorage.removeItem("bookings");
+      localStorage.removeItem("cinebook_state");
+      localStorage.removeItem("cinebook_theme");
+      Object.keys(localStorage)
+        .filter((key) => key.startsWith("bookedSeats_"))
+        .forEach((key) => localStorage.removeItem(key));
+      loadBookingHistory();
+      alert("Booking history cleared!");
+    }
+  }
+
+  function openTicket(booking) {
+    sessionStorage.setItem("lastBooking", JSON.stringify(booking));
+    window.location.href = "confirmation.html";
+  }
+
+  function getBookingKey(movieId, showtime) {
+    return `bookedSeats_${movieId}_${encodeURIComponent(showtime)}`;
+  }
+
+  function cancelBooking(bookingId) {
+    const bookings = getBookings();
+    const booking = bookings.find((entry) => entry.bookingId === bookingId);
+
+    if (!booking) {
+      alert("That booking could not be found.");
+      return;
+    }
+
+    if (!confirm(`Cancel booking ${booking.bookingId}? This will release the seats back to the show.`)) {
+      return;
+    }
+
+    const updatedBookings = bookings.filter((entry) => entry.bookingId !== bookingId);
+    localStorage.setItem("bookings", JSON.stringify(updatedBookings));
+
+    if (booking.movieId && booking.showtime) {
+      const key = getBookingKey(booking.movieId, booking.showtime);
+      const bookedSeats = JSON.parse(localStorage.getItem(key) || "[]");
+      const cancelledSeatIds = new Set((booking.seats || []).map((seat) => seat.seatId || seat));
+      const remainingSeats = bookedSeats.filter((seatId) => !cancelledSeatIds.has(seatId));
+      if (remainingSeats.length > 0) {
+        localStorage.setItem(key, JSON.stringify(remainingSeats));
+      } else {
+        localStorage.removeItem(key);
+      }
+    }
+
+    if (sessionStorage.getItem("lastBooking") === JSON.stringify(booking)) {
+      sessionStorage.removeItem("lastBooking");
+    }
+
+    loadBookingHistory();
+    alert("Booking cancelled successfully.");
+  }
+
+  document.getElementById("historySearch").addEventListener("input", loadBookingHistory);
+
+  window.addEventListener("load", loadBookingHistory);
+</script>
+
+</body>
+</html>

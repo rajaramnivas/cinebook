@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineBook - Movie Ticket Booking</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-dark">
+
+<nav class="navbar">
+  <div class="brand-group">
+    <h1 class="logo">🎬 CineBook</h1>
+    <p class="nav-subtitle">Book seats, combos, and showtimes in one place.</p>
+  </div>
+  <div class="nav-actions">
+    <a href="pages/booking-history.html" class="history-btn">📋 Booking History</a>
+    <div class="auth-area">
+      <span id="userName" class="user-name" style="display:none"></span>
+      <button type="button" id="loginBtn" class="primary-btn">Login</button>
+      <button type="button" id="registerBtn" class="secondary-btn">Register</button>
+      <button type="button" id="logoutBtn" class="secondary-btn" style="display:none">Logout</button>
+    </div>
+    <button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false">🌙 Dark Mode</button>
+  </div>
+</nav>
+
+<main class="container shell">
+  <section class="hero-panel">
+    <div class="hero-copy">
+      <span class="eyebrow">Now Playing</span>
+      <h2>Choose a movie, pick your showtime, and build the perfect ticket.</h2>
+      <p>Search the catalog, reserve category-based seats, add food combos, and keep everything stored locally for later.</p>
+    </div>
+    <div class="hero-media">
+      <img id="activePoster" alt="Selected movie poster">
+      <div class="hero-meta">
+        <strong id="selectedMovie">-</strong>
+        <span id="activeGenre">-</span>
+        <span class="pill" id="selectedShowtime">-</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="section-head">
+      <div>
+        <span class="section-label">Movie Cards with Posters</span>
+        <h3>Search and select a film</h3>
+      </div>
+      <div class="search-wrap">
+        <input id="movieSearch" type="search" placeholder="Search movies by name, genre, or language" class="search-input">
+      </div>
+    </div>
+    <div id="movieGrid" class="movie-grid"></div>
+  </section>
+
+  <section class="grid-two-up">
+    <div class="section-block">
+      <div class="section-head compact">
+        <div>
+          <span class="section-label">Show Time Selection</span>
+          <h3>Pick a time slot</h3>
+        </div>
+      </div>
+      <div id="showtimeGrid" class="showtime-grid"></div>
+    </div>
+
+    <div class="section-block summary-card">
+      <span class="section-label">Dynamic Price Calculation</span>
+      <h3>Live booking summary</h3>
+      <div class="summary-stats">
+        <div><span>Seats</span><strong id="count">0</strong></div>
+        <div><span>Seat Total</span><strong id="seatPrice">₹0</strong></div>
+        <div><span>Food Total</span><strong id="foodPrice">₹0</strong></div>
+        <div><span>Grand Total</span><strong>₹<span id="total">0</span></strong></div>
+      </div>
+      <div class="summary-lines">
+        <div>
+          <span>Selected seats</span>
+          <strong id="selectedSeatsSummary">No seats selected</strong>
+        </div>
+        <div>
+          <span>Selected combos</span>
+          <strong id="selectedCombosSummary">No food combo selected</strong>
+        </div>
+      </div>
+      <div class="booking-timer" id="bookingTimer">Complete booking in 02:00</div>
+    </div>
+  </section>
+
+  <section class="section-block seat-block">
+    <div class="section-head compact">
+      <div>
+        <span class="section-label">Interactive Seat Layout</span>
+        <h3>Choose seats by category</h3>
+      </div>
+      <div class="legend legend-inline">
+        <div class="legend-item"><span class="legend-swatch available"></span><span>Available</span></div>
+        <div class="legend-item"><span class="legend-swatch selected"></span><span>Selected</span></div>
+        <div class="legend-item"><span class="legend-swatch booked"></span><span>Booked</span></div>
+        <div class="legend-item"><span class="legend-swatch silver"></span><span>Silver</span></div>
+        <div class="legend-item"><span class="legend-swatch gold"></span><span>Gold</span></div>
+        <div class="legend-item"><span class="legend-swatch platinum"></span><span>Platinum</span></div>
+      </div>
+    </div>
+
+    <div class="screen-label">SCREEN</div>
+    <div class="screen"></div>
+    <div id="seatContainer" class="seats-container"></div>
+  </section>
+
+  <section class="section-block">
+    <div class="section-head compact">
+      <div>
+        <span class="section-label">Food Combo Selection</span>
+        <h3>Add snacks to the order</h3>
+      </div>
+    </div>
+    <div id="comboGrid" class="combo-grid"></div>
+  </section>
+
+  <div class="action-bar">
+    <button id="clearBtn" type="button" class="secondary-btn">Clear Selection</button>
+    <button id="bookBtn" type="button" class="book-btn">Book Now</button>
+  </div>
+</main>
+
+<!-- Authentication modals -->
+<div id="loginModal" class="modal" style="display:none">
+  <div class="modal-content">
+    <h3>Login</h3>
+    <form id="loginForm">
+      <label>Email<br><input type="email" id="loginEmail" required></label>
+      <label>Password<br><input type="password" id="loginPassword" required></label>
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">Login</button>
+        <button type="button" id="loginCancel" class="secondary-btn">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="registerModal" class="modal" style="display:none">
+  <div class="modal-content">
+    <h3>Register</h3>
+    <form id="registerForm">
+      <label>Name<br><input type="text" id="registerName" required></label>
+      <label>Email<br><input type="email" id="registerEmail" required></label>
+      <label>Password<br><input type="password" id="registerPassword" required></label>
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn">Create account</button>
+        <button type="button" id="registerCancel" class="secondary-btn">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
